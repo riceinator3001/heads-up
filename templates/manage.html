@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1033">
+  <title>Manage Decks - Heads Up</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="page-manage">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⬆</span>
+        <span class="brand-name">Heads Up</span>
+      </div>
+      <nav class="tabs" aria-label="Main">
+        <a class="tab" href="/">Play</a>
+        <a class="tab active" href="/manage">Decks</a>
+      </nav>
+    </header>
+
+    <main class="main manage-main">
+      <div class="manage-header">
+        <div>
+          <p class="eyebrow">Your word decks</p>
+          <h1 class="page-title">Manage decks</h1>
+          <p class="page-sub">Create, edit, or delete decks. Each deck is stored as a JSON file in the <code>decks/</code> folder.</p>
+        </div>
+        <button id="new-deck-btn" class="btn btn-primary" type="button">+ New deck</button>
+      </div>
+
+      <div class="manage-layout">
+        <section class="panel deck-list-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Decks</h2>
+            <span id="deck-count" class="muted small"></span>
+          </div>
+          <div id="deck-list" class="deck-list">
+            <p class="muted">Loading decks...</p>
+          </div>
+        </section>
+
+        <section class="panel editor-panel">
+          <div class="panel-header editor-panel-header">
+            <div>
+              <h2 id="editor-title" class="panel-title">New deck</h2>
+              <p id="editor-subtitle" class="muted small">Fill in the details and save.</p>
+            </div>
+            <div class="editor-actions-top">
+              <button id="delete-deck-btn" class="btn btn-danger btn-small hidden" type="button">Delete</button>
+            </div>
+          </div>
+
+          <form id="deck-form" class="deck-form" autocomplete="off">
+            <input type="hidden" id="deck-original-id" value="">
+
+            <div class="field">
+              <label class="field-label" for="deck-name">Deck name <span class="req">*</span></label>
+              <input id="deck-name" class="input" type="text" placeholder="e.g. Animals" required maxlength="60">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="deck-id">Deck file name (ID)</label>
+              <input id="deck-id" class="input" type="text" placeholder="auto from name" maxlength="60">
+              <p class="field-hint">Lowercase letters, numbers, and hyphens. Used as the filename (<code>decks/&lt;id&gt;.json</code>). Set automatically for new decks.</p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="deck-description">Description</label>
+              <input id="deck-description" class="input" type="text" placeholder="Optional short description" maxlength="120">
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="deck-words">Words <span class="req">*</span></label>
+                <span id="word-count" class="muted small">0 words</span>
+              </div>
+              <textarea id="deck-words" class="input textarea" rows="12" placeholder="Enter one word or phrase per line&#10;Dog&#10;Cat&#10;Elephant" required></textarea>
+              <p class="field-hint">One word or phrase per line. Empty lines and duplicates are removed automatically when you save.</p>
+            </div>
+
+            <div id="form-message" class="form-message" role="status" aria-live="polite"></div>
+
+            <div class="form-actions">
+              <button id="save-deck-btn" class="btn btn-primary" type="submit">Save deck</button>
+              <button id="reset-form-btn" class="btn btn-secondary" type="button">Clear</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Decks are saved to <code>decks/</code> as JSON.</span>
+      <span class="footer-sep">·</span>
+      <a class="footer-link" href="/">Back to play</a>
+    </footer>
+  </div>
+
+  <script src="/static/manage.js"></script>
+</body>
+</html>

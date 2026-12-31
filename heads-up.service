@@ -1,0 +1,15 @@
+[Unit]
+Description=Heads Up web game (Flask)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/Heads-Up
+ExecStart=/path/to/Heads-Up/.venv/bin/python /path/to/Heads-Up/heads-up.py
+Restart=on-failure
+RestartSec=2
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

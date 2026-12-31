@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1033">
+  <title>Heads Up</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="page-play">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⬆</span>
+        <span class="brand-name">Heads Up</span>
+      </div>
+      <nav class="tabs" aria-label="Main">
+        <a class="tab active" href="/">Play</a>
+        <a class="tab" href="/manage">Decks</a>
+      </nav>
+    </header>
+
+    <main class="main">
+      <!-- SETUP SCREEN -->
+      <section id="setup-screen" class="panel setup-panel">
+        <div class="panel-inner">
+          <p class="eyebrow">Game night</p>
+          <h1 class="hero-title">Ready to play?</h1>
+          <p class="hero-sub">Pick a mode and one or more decks. Play classic Heads Up, or go undercover in Imposter mode.</p>
+
+          <div class="field">
+            <span class="field-label">Mode</span>
+            <div class="chip-row" id="mode-chips">
+              <button type="button" class="chip selected" data-mode="classic">Heads Up</button>
+              <button type="button" class="chip" data-mode="imposter">Imposter</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="deck-picker-head">
+              <span class="field-label" id="deck-picker-label">Decks (pick as many as you like)</span>
+              <div class="deck-picker-tools">
+                <button type="button" class="deck-tool-btn" id="decks-all-btn">All</button>
+                <button type="button" class="deck-tool-btn" id="decks-random-btn">Random 3</button>
+                <button type="button" class="deck-tool-btn" id="decks-none-btn">Clear</button>
+              </div>
+            </div>
+            <div id="deck-list" class="deck-list" role="group" aria-labelledby="deck-picker-label"></div>
+            <p id="deck-meta" class="field-hint"></p>
+          </div>
+
+          <!-- CLASSIC OPTIONS -->
+          <div id="classic-options">
+            <div class="field">
+              <span class="field-label">Round length</span>
+              <div class="chip-row" id="duration-chips">
+                <button type="button" class="chip" data-seconds="30">30s</button>
+                <button type="button" class="chip selected" data-seconds="60">60s</button>
+                <button type="button" class="chip" data-seconds="90">90s</button>
+                <button type="button" class="chip" data-seconds="120">120s</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Options</span>
+              <label class="toggle-row" for="landscape-lock">
+                <input id="landscape-lock" class="toggle-input" type="checkbox">
+                <span class="toggle-ui" aria-hidden="true"></span>
+                <span class="toggle-text">Lock game in landscape</span>
+              </label>
+              <p id="landscape-lock-hint" class="field-hint">Rotates the game view on iPhone when iOS won’t lock orientation.</p>
+            </div>
+
+            <p class="setup-note">Hold the phone to your forehead. Tilt <strong>down</strong> for Correct, tilt <strong>up</strong> for Pass. Swipe down from the top edge to end the round.</p>
+            <p id="motion-status" class="form-message error hidden" role="status"></p>
+          </div>
+
+          <!-- IMPOSTER OPTIONS -->
+          <div id="imposter-options" class="hidden">
+            <div class="field">
+              <label class="field-label" for="imposter-players">Players</label>
+              <input id="imposter-players" class="input" type="number" min="3" max="12" value="4" inputmode="numeric">
+            </div>
+
+            <div class="field">
+              <div class="deck-picker-head">
+                <span class="field-label">Imposter odds</span>
+                <span class="field-hint chance-total-hint" id="imposter-chance-summary">100% total</span>
+              </div>
+              <p class="field-hint" style="margin-top:-2px;">Set the chance for how many imposters show up (0, 1, 2, ...). Chances are normalized automatically.</p>
+              <div id="imposter-chance-list" class="chance-list"></div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Clue timer (optional)</span>
+              <div class="chip-row" id="imposter-timer-chips">
+                <button type="button" class="chip selected" data-seconds="0">No timer</button>
+                <button type="button" class="chip" data-seconds="60">60s</button>
+                <button type="button" class="chip" data-seconds="90">90s</button>
+                <button type="button" class="chip" data-seconds="120">120s</button>
+              </div>
+            </div>
+
+            <p id="imposter-error" class="form-message error" role="status"></p>
+            <p class="field-hint imposter-help">Pass the phone so each player privately sees their role: most get the secret word, imposters do not. Take turns giving one-word clues, then vote out the imposters.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME SCREEN: only the timer and the word -->
+      <section id="game-screen" class="game hidden" aria-live="polite">
+        <button id="quit-btn" class="game-quit-btn" type="button" aria-label="Exit round">×</button>
+        <div class="game-hud">
+          <div id="timer" class="timer">60</div>
+        </div>
+
+        <div class="card-stage">
+          <div id="card" class="word-card">
+            <div id="word-display" class="word-display">Heads Up!</div>
+          </div>
+        </div>
+
+        <div id="countdown" class="countdown hidden" aria-live="assertive">5</div>
+      </section>
+
+      <!-- IMPOSTER: PASS & REVEAL -->
+      <section id="imposter-reveal-screen" class="imp-wrap hidden">
+        <div class="imp-card">
+          <div class="imp-head">
+            <h2 id="reveal-title">Pass to Player 1</h2>
+            <span id="reveal-progress" class="imp-pill">1 / 4</span>
+          </div>
+          <p id="reveal-sub" class="imp-muted"></p>
+          <div id="reveal-card" class="imp-role-card hidden">
+            <div id="reveal-role-label" class="imp-role-label">Your role</div>
+            <div id="reveal-role-value" class="imp-role-value"></div>
+            <p id="reveal-role-hint" class="imp-muted imp-role-hint"></p>
+          </div>
+          <div class="imp-actions">
+            <button id="reveal-btn" class="btn btn-primary" type="button">Reveal my role</button>
+            <button id="reveal-quit-btn" class="btn btn-ghost" type="button">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- IMPOSTER: CLUE ROUND -->
+      <section id="imposter-clues-screen" class="imp-wrap hidden">
+        <div class="imp-card">
+          <div class="imp-head">
+            <h2>Give your clues</h2>
+            <span id="imp-clues-deck" class="imp-pill"></span>
+          </div>
+          <div id="imp-clues-timer" class="imp-timer">0:00</div>
+          <p class="imp-muted">Take turns saying one word that hints at the secret word. Imposters listen closely and try to blend in without knowing it.</p>
+          <div class="imp-actions">
+            <button id="imp-to-vote-btn" class="btn btn-primary" type="button">Go to voting</button>
+            <button id="imp-clues-quit-btn" class="btn btn-ghost" type="button">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- IMPOSTER: VOTING -->
+      <section id="imposter-vote-screen" class="imp-wrap hidden">
+        <div class="imp-card">
+          <div class="imp-head">
+            <h2>Who are the imposters?</h2>
+            <span id="vote-progress" class="imp-pill">0 / 1</span>
+          </div>
+          <p id="vote-help" class="imp-muted">Tap the player(s) you think are imposters.</p>
+          <div id="vote-grid" class="imp-player-grid"></div>
+          <div class="imp-actions">
+            <button id="vote-confirm-btn" class="btn btn-primary" type="button" disabled>Reveal result</button>
+            <button id="vote-back-btn" class="btn btn-ghost" type="button">Back to clues</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- IMPOSTER: RESULTS -->
+      <section id="imposter-results-screen" class="imp-wrap hidden">
+        <div class="imp-card">
+          <div id="imp-result-banner" class="imp-result-banner"></div>
+          <p class="imp-muted" style="margin-bottom:6px;">The secret word was:</p>
+          <div id="imp-result-word" class="imp-role-value"></div>
+          <div class="imp-result-details">
+            <div><span class="imp-muted small">Word from: </span><strong id="imp-result-deck"></strong></div>
+            <div><span class="imp-muted small">Imposters: </span><strong id="imp-result-imposters"></strong></div>
+            <div><span class="imp-muted small">Voted out: </span><strong id="imp-result-voted"></strong></div>
+          </div>
+          <div class="imp-actions">
+            <button id="imp-guessed-btn" class="btn btn-danger hidden" type="button">Imposters guessed the word</button>
+            <button id="imp-play-again-btn" class="btn btn-primary" type="button">Play again</button>
+            <button id="imp-back-setup-btn" class="btn btn-secondary" type="button">Change setup</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS SCREEN -->
+      <section id="results-screen" class="panel results-panel hidden">
+        <div class="panel-inner results-inner">
+          <p class="eyebrow">Round over</p>
+          <h2 class="hero-title">Time's up!</h2>
+          <div class="results-summary">
+            <div class="result-stat result-stat-correct">
+              <div id="result-correct" class="result-number">0</div>
+              <div class="result-label">Correct</div>
+            </div>
+            <div class="result-stat result-stat-pass">
+              <div id="result-pass" class="result-number">0</div>
+              <div class="result-label">Passed</div>
+            </div>
+          </div>
+
+          <p class="field-hint results-hint">Tap any word to switch it between Correct and Passed.</p>
+          <div class="results-lists">
+            <div class="results-list-block">
+              <h3 class="results-list-title">Correct</h3>
+              <ul id="correct-list" class="results-list"></ul>
+            </div>
+            <div class="results-list-block">
+              <h3 class="results-list-title">Passed</h3>
+              <ul id="pass-list" class="results-list"></ul>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button id="play-again-btn" class="btn btn-primary btn-large" type="button">Play again</button>
+            <button id="back-setup-btn" class="btn btn-secondary" type="button">Change setup</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Made for game night.</span>
+      <span class="footer-sep">·</span>
+      <a class="footer-link" href="/manage">Manage decks</a>
+    </footer>
+
+    <!-- Always-visible Play button: bottom in portrait, right in landscape -->
+    <button id="start-btn" class="btn btn-primary play-fab" type="button">
+      <span class="play-icon" aria-hidden="true">&gt;</span>
+      <span class="play-text">
+        <span class="play-word">Start</span>
+        <span class="play-word">Round</span>
+      </span>
+    </button>
+  </div>
+
+  <script src="/static/game.js"></script>
+</body>
+</html>
